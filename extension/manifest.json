@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "mong-bo-ads",
   "version": "0.1.0",
+  "description": "ช่วยข้ามโฆษณาบน YouTube และกรองโฆษณาบนเว็บไซต์ที่คุณเลือก ด้วย EasyList และ EasyList Thailand",
   "browser_specific_settings": {
     "gecko": {
       "id": "mong-bo-ads@mumaroi.github.io",

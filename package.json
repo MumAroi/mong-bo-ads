@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc && node scripts/assets.mjs",
+    "package": "npm test && node scripts/package.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
     "fixtures": "node tests/fixtures/server.mjs"
   },

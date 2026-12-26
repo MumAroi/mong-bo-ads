@@ -1,5 +1,13 @@
 # mong-bo-ads
 
+## Build for Mozilla review
+
+1. On Windows 10 (1803+) or 11, use the built-in `tar.exe`. On Debian or Ubuntu, install Info-ZIP with `sudo apt-get install zip`. On macOS use the bundled `zip`.
+2. Install [Node.js](https://nodejs.org/en/download) 22.14 or later using the official installer or binary distribution, including npm 10 or later. Verify with `node -v` and `npm -v`. Tested on Windows with Node.js 26.15.1 and npm 11.21.3.
+3. Extract the source ZIP into an empty directory. Open a terminal there, alongside `package.json`. Use Command Prompt on Windows.
+4. Run `npm ci --ignore-scripts` to install the locked TypeScript compiler and Firefox types.
+5. Run `npm run package` to compile, build filter data, test and package the extension. Compare the extracted contents of `web-ext-artifacts/mong-bo-ads-0.1.0.zip` with the submission. The development manifest in `dist` includes extra local test registrations. See [BUILD.md](BUILD.md) for details.
+
 [นโยบายความเป็นส่วนตัว](PRIVACY.md) · [บันทึกการเปลี่ยนแปลง v0.1.0](RELEASE_NOTES.md)
 
 ส่วนขยายสำหรับ Firefox Desktop 140 ขึ้นไป ช่วยข้ามโฆษณาวิดีโอ ซ่อนแบนเนอร์ และป้องกันแท็บเด้งหรือการเปลี่ยนหน้าไปยังปลายทางโฆษณาที่รู้จัก

@@ -49,7 +49,8 @@ async function apply(settings: Settings) {
   await syncSites(settings);
   await dnr.updateDynamicRules({
     removeRuleIds: old.map(rule => rule.id),
-    addRules: rulesFor(settings),
+    addRules: browser.runtime.getManifest().content_scripts?.some(script =>
+      script.matches.some(match => match.startsWith("http://localhost/"))) ? rulesFor(settings) : [],
   });
 }
 
