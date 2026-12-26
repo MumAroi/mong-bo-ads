@@ -1,0 +1,18 @@
+Network filter data bundled with mong-bo-ads
+
+EasyList, version 202612261033
+The EasyList authors (https://easylist.to/)
+Source: https://easylist.to/easylist/easylist.txt
+License selected for this data and its adaptations: CC BY-SA 3.0 Unported
+https://creativecommons.org/licenses/by-sa/3.0/
+https://easylist.to/pages/licence.html
+Changes: extracted unconditional domain filters, omitted exceptions and
+unsupported rules, restricted resource types and grouped domains for Firefox DNR.
+
+EasyList Thailand, version 202612242335
+Copyright 2016-2017 EasyList Thailand
+Source: https://cdn.jsdelivr.net/gh/easylist-thailand/easylist-thailand@master/subscription/easylist-thailand.txt
+Apache License 2.0 (see th-license.txt).
+Changes: selected supported host/path filters, narrowed bare host rules to
+domain boundaries, omitted exceptions and unsupported
+rules, converted resource types and URL patterns to Firefox DNR conditions.

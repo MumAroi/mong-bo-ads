@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>การตั้งค่า · mong-bo-ads</title>
+<link rel="stylesheet" href="popup.css">
+<body class="options">
+<header><img src="icon.svg" width="36" alt=""><strong>mong-bo-ads</strong></header>
+<h1>การตั้งค่า</h1>
+<output id="message" role="status"></output>
+<h2>รายการกรองเครือข่าย</h2>
+<div class="card">
+<label>EasyList<input type="checkbox" role="switch" id="easy" disabled></label>
+<label>EasyList Thailand<input type="checkbox" role="switch" id="thai" disabled></label>
+<small>ใช้กับเว็บทั่วไปที่เปิดการป้องกัน กฎส่วนตัวทำงานแยกจากสองรายการนี้</small>
+</div>
+<h2>เว็บไซต์และตัวเล่น</h2>
+<div class="card">
+<label>YouTube<input type="checkbox" role="switch" id="youtube" disabled></label>
+<label for="sites">เว็บไซต์ทั่วไป</label>
+<select id="sites"></select>
+<div id="manage" hidden>
+<label>เปิดใช้งานบนเว็บนี้<input id="enabled" type="checkbox" role="switch"></label>
+<div id="embeds"></div>
+<small>เพิ่มโดเมน iframe ใหม่จากเมนูส่วนขยายบนหน้าเว็บที่มีตัวเล่น</small>
+<details id="custom" hidden>
+  <summary>กฎของฉันสำหรับเว็บนี้</summary>
+  <form>
+    <label for="rules">ใส่กฎบรรทัดละ 1 รายการ</label>
+    <small>บล็อกโดเมนและโดเมนย่อย หรือซ่อนคลาสและ ID</small>
+    <textarea id="rules" rows="5" maxlength="8192" spellcheck="false" placeholder="ads.example.com&#10;##.sponsor&#10;###promo"></textarea>
+    <button type="submit">บันทึกกฎ</button>
+    <small>ลบบรรทัดที่ไม่ต้องการแล้วกดบันทึก</small>
+    <output aria-live="polite"></output>
+  </form>
+</details>
+</div>
+<small>การปิดเว็บจะเก็บสิทธิ์ Firefox และกฎไว้ เปิดหน้าเว็บใหม่เพื่อใช้การเปลี่ยนแปลงทั้งหมด</small>
+</div>
+<h2>ขั้นสูง</h2>
+<div class="card">
+<label>โหมดวินิจฉัย (Debug Mode)<input id="debug" type="checkbox" role="switch" disabled></label>
+<small>เปิดเพื่อดูรายละเอียดและบันทึก 30 เหตุการณ์ล่าสุดต่อเว็บในแท็บนั้น เมื่อปิดจะหยุดบันทึก ข้อมูลเดิมจะหายเมื่อปิดแท็บ</small>
+</div>
+<script type="module" src="settings.js"></script></body></html>

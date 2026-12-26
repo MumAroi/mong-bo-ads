@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<title>mong-bo-ads benchmark</title>
+<nav>
+  <a href="?ads">ทดสอบบล็อกโฆษณา</a>
+  <a href="?idle">หน้านิ่ง</a>
+  <a href="?busy">DOM เปลี่ยนบ่อย</a>
+  <a href="?video">วิดีโอ</a>
+  <a href="?series&v=test">โฆษณาต่อเนื่อง</a>
+  <a href="?pointer">ทดสอบคลิกสำรอง</a>
+  <a href="?frame">วิดีโอใน iframe</a>
+</nav>
+<pre id="result"></pre>
+<main></main>
+<script type="module">
+const mode = location.search.slice(1) || "idle";
+let main = document.querySelector("main");
+const result = document.querySelector("#result");
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function video() {
+  main.id = "movie_player";
+  main.innerHTML = '<video muted playsinline></video><button>Skip Intro</button><aside data-mong-bo-ad-overlay>Ad</aside><aside data-mong-bo-ad-popup>Ad</aside><a href="?idle">Home</a>';
+  let wrong = 0;
+  main.querySelector("button").onclick = () => wrong++;
+  const hiddenSkip = document.createElement("button");
+  hiddenSkip.className = "ytp-ad-skip-button";
+  hiddenSkip.hidden = true;
+  hiddenSkip.onclick = () => wrong++;
+  main.append(hiddenSkip);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  const player = main.querySelector("video");
+  player.srcObject = canvas.captureStream(10);
+  let frame = 0;
+  const timer = setInterval(() => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillText(String(++frame), 30, 30);
+  }, 100);
+  await player.play();
+  const times = [];
+  let duplicates = 0;
+  const rounds = mode === "pointer" ? 3 : 100;
+  for (let i = 0; i < rounds; i++) {
+    if (i === 50) {
+      const replacement = main.cloneNode(false);
+      replacement.append(...main.childNodes);
+      main.replaceWith(replacement);
+      main = replacement;
+      await player.play();
+    }
+    const skip = document.createElement("button");
+    skip.className = i % 2 ? "ytp-skip-ad-button" : "ytp-ad-skip-button";
+    const slot = document.createElement("div");
+    slot.className = "ytp-skip-ad";
+    slot.id = "skip-ad:1";
+    skip.id = "skip-button:2";
+    skip.innerHTML = '<div class="ytp-skip-ad-button__text">ข้าม</div>';
+    slot.append(skip);
+    main.append(slot);
+    skip.onclick = () => wrong++;
+    await wait(30);
+    if (i % 2) {
+      skip.classList.add("ytp-ad-component--clickable");
+      skip.style.opacity = "0.5";
+      skip.onclick = () => {}; // Player ignores the button during countdown.
+    } else skip.disabled = true;
+    main.classList.add("ad-showing");
+    await wait(30);
+    skip.disabled = false;
+    skip.style.opacity = "1";
+    const start = performance.now();
+    let clicked = false;
+    let down = false;
+    skip.onpointerdown = () => { down = true; };
+    skip.onclick = event => {
+      if (mode === "pointer" && (!down || !event.clientX)) return;
+      if (clicked) { duplicates++; return; }
+      clicked = true;
+      times.push(performance.now() - start);
+      skip.classList.add("clicked");
+    };
+    await wait(mode === "pointer" ? 1400 : 500);
+    slot.remove();
+    main.classList.remove("ad-showing");
+    await wait(40);
+  }
+  clearInterval(timer);
+  const playing = !player.paused && player.currentTime > 0;
+  player.srcObject.getTracks().forEach(track => track.stop());
+  times.sort((a, b) => a - b);
+  return {playing, wrong, duplicates, missed: rounds - times.length,
+    hiddenAds: [...main.querySelectorAll("aside")].filter(el => !el.checkVisibility()).length,
+    linkVisible: main.querySelector("a").checkVisibility(),
+    clickP95ms: times.length === 100 ? times[94] : null};
+}
+
+async function series() {
+ const root = main;
+ root.id="movie_player";
+ root.innerHTML='<video muted></video><button class="ytp-skip-ad-button">Skip</button>';
+ const video=root.querySelector('video');
+ const bytes=new Uint8Array(44+8000*60);
+ const view=new DataView(bytes.buffer);
+ const text=(i,s)=>bytes.set(new TextEncoder().encode(s),i);
+ text(0,"RIFF");view.setUint32(4,bytes.length-8,true);text(8,"WAVEfmt ");
+ view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,8000,true);view.setUint32(28,8000,true);view.setUint16(32,1,true);view.setUint16(34,8,true);text(36,"data");view.setUint32(40,bytes.length-44,true);
+ bytes.fill(128,44);
+ video.src=URL.createObjectURL(new Blob([bytes],{type:"audio/wav"}));
+ await video.play();video.volume=0;video.muted=false;video.playbackRate=1.25;
+
+ document.head.insertAdjacentHTML("beforeend",'<meta itemprop="duration" content="PT1M"><link rel="canonical" href="?v=test">');
+ document.body.insertAdjacentHTML("beforeend",'<ytd-watch-flexy video-id="test"></ytd-watch-flexy>');
+ const meta=document.querySelector("meta[itemprop=duration]");
+ const logs=[];
+ const marker=document.createElement("span");
+ marker.className="ytp-ad-duration-remaining";
+ marker.textContent="Ad";
+ root.querySelector("button").remove();
+ root.append(marker);
+ root.classList.add("ad-showing");
+ await wait(180);
+ logs.push(["main",video.ended,video.playbackRate]);
+ root.classList.remove("ad-showing");await wait(40);
+ meta.content="PT10M35S";
+ marker.hidden=true;
+ root.classList.add("ad-showing");
+ await wait(100);
+ logs.push(["boost",video.playbackRate]);
+ root.classList.remove("ad-showing");
+ await wait(80);
+ const restoredRate = video.playbackRate;
+ video.muted=true;
+ root.classList.add("ad-showing");
+ await wait(100);
+ const boostedAgain = video.playbackRate;
+ video.playbackRate=1;
+ await wait(120);
+ logs.push(["reset",video.playbackRate]);
+ marker.hidden=false;
+ await wait(300);
+ logs.push(["ad1",video.ended,video.currentTime,video.playbackRate,video.muted]);
+ video.muted=false;
+ URL.revokeObjectURL(video.src);
+ video.src=URL.createObjectURL(new Blob([bytes],{type:"audio/wav"}));
+ await video.play(); await wait(350);
+ logs.push(["ad2",video.ended,video.currentTime,video.playbackRate,video.muted]);
+ root.classList.remove("ad-showing");
+ URL.revokeObjectURL(video.src);
+ const passed = logs[0][1] === false && logs[0][2] === 1.25 &&
+   logs[1][1] === 16 && logs[2][1] === 1 &&
+  restoredRate === 1.25 && boostedAgain === 16 &&
+  logs.slice(3).every(([, ended, , rate, muted], i) => ended && rate === 1 && muted === (i === 0));
+ return { passed, restoredRate, boostedAgain, logs };
+}
+
+async function run() {
+  if (location.search === "?series&v=test") {
+    result.textContent = JSON.stringify(await series());
+    return;
+  }
+  if (mode === "ads") {
+    main.innerHTML = '<aside data-mong-bo-banner>โฆษณาทดสอบ</aside><video muted playsinline></video>';
+    const canvas = document.createElement("canvas");
+    const player = main.querySelector("video");
+    player.srcObject = canvas.captureStream(10);
+    const playing = player.play();
+    canvas.getContext("2d").fillRect(0, 0, 100, 100);
+    await playing;
+    const [banner, vast, empty] = await Promise.all(
+      ["banner.gif", "vast.xml", "required.xml"].map(file =>
+        fetch(file).then(response => response.status, () => "blocked"))
+    );
+    await wait(500);
+    result.textContent = JSON.stringify({banner, vast, empty,
+      hidden: getComputedStyle(main.querySelector("aside")).display === "none",
+      playing: !player.paused && player.currentTime > 0});
+    return;
+  }
+  if (mode === "frame") {
+    const child = document.createElement("iframe");
+    child.width = 600;
+    child.height = 350;
+    child.src = "?video";
+    main.append(child);
+    return;
+  }
+  result.textContent = mode + " …";
+  let stats = {};
+  if (mode === "video" || mode === "pointer") {
+    stats = await video();
+  } else if (mode === "busy") {
+    for (let i = 0; i < 600; i++) {
+      main.replaceChildren(document.createTextNode(String(i)));
+      await wait(100);
+    }
+  } else {
+    await wait(60000);
+  }
+  result.textContent = JSON.stringify({mode, ...stats});
+}
+run().catch(error => { result.textContent = String(error); });
+</script>
+</html>

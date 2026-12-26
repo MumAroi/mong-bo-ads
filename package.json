@@ -1,0 +1,15 @@
+{
+  "name": "mong-bo-ads",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node scripts/assets.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "fixtures": "node tests/fixtures/server.mjs"
+  },
+  "devDependencies": {
+    "@types/firefox-webext-browser": "^143.0.1",
+    "typescript": "5.9"
+  }
+}

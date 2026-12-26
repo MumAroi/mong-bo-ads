@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Navigation and banner checks</title>
+<aside class="side-ad">Side ad</aside>
+<div class="ad-banner"><form><input placeholder="Login"></form></div>
+<div class="floating-ad"><video muted playsinline></video></div>
+<button id="play">Play</button>
+<button id="fullscreen">Fullscreen</button>
+<button id="login">Login</button>
+<a href="/ad-redirect/offer" target="_blank">Intentional link</a>
+<output></output>
+<script>
+  const video = document.querySelector("video");
+  const canvas = document.createElement("canvas");
+  video.srcObject = canvas.captureStream(5);
+  document.querySelector("#play").onclick = async () => {
+    const blocked = window.open("/ad-popup/offer", "_blank") === null;
+    const playing = video.play();
+    canvas.getContext("2d").fillRect(0, 0, 20, 20);
+    await playing;
+    document.querySelector("output").value = JSON.stringify({blocked, playing: !video.paused});
+    location.assign("/ad-redirect/offer");
+  };
+  document.querySelector("#fullscreen").onclick = () => video.requestFullscreen();
+  document.querySelector("#login").onclick = () => window.open("/login", "login");
+  const banner = document.createElement("aside");
+  banner.className = "sticky-ad";
+  banner.textContent = "Dynamic banner";
+  document.body.append(banner);
+</script>

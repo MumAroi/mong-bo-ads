@@ -1,0 +1,68 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f6f5,#101719);
+  --card: light-dark(#fff,#1b2528);
+  --ink: light-dark(#162d30,#edf8f5);
+  --muted: light-dark(#52686b,#a5b9bb);
+  --line: light-dark(#d7e2df,#354246);
+  --accent: light-dark(#006b5c,#6deac2);
+  --on: light-dark(#087968,#27c69c);
+}
+* {box-sizing:border-box}
+body {margin:0; color:var(--ink); background:var(--bg); font:15px/1.5 system-ui,sans-serif}
+.popup {width:368px; padding:10px 16px}
+.options {max-width:660px; margin:24px auto 56px; padding:0 20px}
+header,label {display:flex; align-items:center; gap:10px}
+header strong {font-size:18px; letter-spacing:-.6px}
+h1 {margin:24px 0 0; font-size:28px}
+h2 {margin:18px 0 8px; font-size:14px}
+.options h2 {font-size:16px; margin-top:24px}
+button,select,textarea {font:inherit; color:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:var(--bg)}
+select,textarea {width:100%}
+textarea {font:13px/1.6 monospace; resize:vertical}
+button,summary,label,input,select {cursor:pointer}
+button:hover,summary:hover {color:var(--accent)}
+:focus-visible {outline:3px solid var(--accent); outline-offset:3px}
+#settings {margin-left:auto; display:grid; place-items:center; padding:8px}
+label {justify-content:space-between; font-weight:600; overflow-wrap:anywhere; padding:7px 0}
+input[type=checkbox] {appearance:none; margin:0; flex:none; border:none; width:40px; height:24px; padding:3px; border-radius:30px; background:#738184}
+input[type=checkbox]::before {content:""; display:block; width:18px; height:18px; background:white; border-radius:50%}
+input:checked {background:var(--on)}
+input:checked::before {transform:translateX(16px)}
+:disabled {opacity:.55; cursor:default}
+.power {display:grid; grid-template-columns:48px auto; justify-content:center; gap:18px; padding:12px 0 14px}
+.power input[type=checkbox] {width:48px; height:48px; box-shadow:0 0 0 6px color-mix(in srgb,var(--muted) 12%,transparent)}
+.power input:checked {background:#087968; box-shadow:0 0 0 6px color-mix(in srgb,var(--on) 18%,transparent)}
+.power input::before {display:none}
+.power input,.power svg {grid-area:1/1; justify-self:center}
+.power svg {width:26px; height:26px; color:#fff; pointer-events:none}
+.power strong {font-size:17px}
+.power:has(:checked) strong {color:var(--accent)}
+.card,.metrics {background:var(--card); border:1px solid var(--line); border-radius:15px; padding:6px 14px}
+.options .card {padding:14px 20px}
+output,small {display:block; font-size:13px; color:var(--muted); line-height:1.55; margin:4px 0}
+#message:not(:empty) {position:sticky; top:0; padding:10px; background:var(--card); color:var(--accent)}
+.metrics {display:grid; grid-template-columns:repeat(3,1fr); padding:7px 0; text-align:center; color:var(--muted); font-size:12px}
+.metrics div+div {border-left:1px solid var(--line)}
+.metrics b {display:block; font-size:23px; color:var(--accent); font-variant-numeric:tabular-nums}
+.popup section > h2 {margin:10px 0 6px}
+#note {margin:5px 0 8px}
+.filters {margin:8px 0; font-size:13px}
+.filter-head,.sources {display:flex; align-items:center; justify-content:space-between; gap:6px}
+.filter-head h2 {margin:0}
+#filter-state,.filters dt {color:var(--muted)}
+#filter-state.failed {color:light-dark(#a43f11,#ffb485)}
+.sources {margin:8px 0 10px; justify-content:flex-start; flex-wrap:wrap}
+.sources span {padding:3px 9px; border-radius:8px; background:var(--bg); color:var(--muted); font-weight:600}
+.sources .on {color:var(--accent); background:color-mix(in srgb,var(--on) 12%,var(--card))}
+.filters dl {font-size:13px; row-gap:4px; font-variant-numeric:tabular-nums}
+.filters dd {margin:0; text-align:right}
+details {border-top:1px solid var(--line); margin-top:4px}
+summary {padding:10px 0; font-size:14px; font-weight:600}
+form button {background:#087968; color:white; width:100%; border:0}
+form button:hover {color:white; background:#075a50}
+dl {display:grid; grid-template-columns:1fr auto; margin:0; font-size:14px}
+ol {font-size:13px; list-style:none; padding:0; max-height:155px; overflow:auto}
+li {padding:4px 0}
+@media (forced-colors:active) { input[type=checkbox] {appearance:auto} .power svg {display:none} }
+.popup summary {padding-block:7px}

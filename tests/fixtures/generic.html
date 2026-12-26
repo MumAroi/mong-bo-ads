@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Generic HTML5 test</title>
+<div class="video-js">
+  <video muted playsinline></video>
+  <button class="vjs-ad-skip-button" disabled>Skip Ad</button>
+  <button class="intro">Skip Intro</button>
+</div>
+<aside data-ad-popup>Ad</aside>
+<a href="/generic/" target="_blank">Read more</a>
+<pre id="result"></pre>
+<script type="module">
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const player = document.querySelector(".video-js");
+const video = document.querySelector("video");
+const canvas = document.createElement("canvas");
+const ctx = canvas.getContext("2d");
+video.srcObject = canvas.captureStream(10);
+const timer = setInterval(() => ctx.fillRect(1, 1, 20, 20), 100);
+let wrong = 0, skipped = 0;
+document.querySelector(".intro").onclick = () => wrong++;
+const button = document.querySelector(".vjs-ad-skip-button");
+if (location.search === "?label") {
+  button.className = "";
+  button.setAttribute("aria-label", "Skip Ad");
+  document.querySelector(".intro").setAttribute("aria-label", "Skip Intro");
+}
+button.onclick = () => {
+  if (player.classList.contains("vjs-ad-playing")) skipped++;
+  else wrong++;
+  player.classList.remove("vjs-ad-playing");
+};
+await video.play();
+button.disabled = false;
+await wait(150);
+button.disabled = true;
+player.classList.add("vjs-ad-playing");
+await wait(100);
+button.disabled = false;
+const [vast, vmap, normal] = await Promise.all(["vast.xml?ad=1", "vmap", "video.xml"].map(
+  path => fetch(path).then(r => r.status, () => "blocked")));
+await wait(300);
+clearInterval(timer);
+const reused = document.createElement("div");
+reused.className = "ad-popup";
+document.body.append(reused);
+await wait(30);
+const wasHidden = reused.hidden;
+reused.append(document.createElement("form"));
+await wait(30);
+document.querySelector("#result").textContent = JSON.stringify({
+  restored: wasHidden && reused.checkVisibility(),
+  skipped, wrong, vast, vmap, normal,
+  hidden: document.querySelector("aside").hidden,
+  link: document.querySelector("a").checkVisibility(),
+  rate: video.playbackRate
+});
+</script>
